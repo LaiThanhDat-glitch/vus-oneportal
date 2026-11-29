@@ -33,13 +33,7 @@ Khi các dịch vụ đã sẵn sàng, truy cập:
 - Tài liệu API Swagger: [http://localhost:8000/docs](http://localhost:8000/docs)
 - API health check: [http://localhost:8000/health](http://localhost:8000/health)
 
-Trong trang đăng nhập có ba nút đăng nhập nhanh. Tài khoản demo cũng có thể đăng nhập bằng mật khẩu chung `Demo123!`:
-
-| Vai trò | Email |
-| --- | --- |
-| Phụ huynh / Học viên | `parent@vus.vn` |
-| Giáo viên | `teacher@vus.vn` |
-| Giáo vụ | `staff@vus.vn` |
+Tạo tài khoản của bạn bằng nút **Đăng ký tài khoản**, sau đó đăng nhập bằng email và mật khẩu đã đăng ký. Tài khoản mới có vai trò học viên/phụ huynh.
 
 ### Các lệnh Docker thường dùng
 
@@ -224,7 +218,7 @@ Nếu backend chạy trong Docker, `DATABASE_URL` và `REDIS_URL` phải dùng h
 
 ### Đăng nhập không thành công
 
-Đợi backend khởi động xong và seed dữ liệu demo, sau đó thử nút đăng nhập nhanh trên trang. Nếu vẫn lỗi, xem `docker compose logs -f backend`; kiểm tra `APP_ENV=development` và `DEMO_MODE=true` trong cấu hình backend.
+Đợi backend khởi động xong, chọn **Đăng ký tài khoản** để tạo tài khoản cá nhân, rồi đăng nhập bằng thông tin vừa đăng ký. Nếu vẫn lỗi, xem `docker compose logs -f backend`; kiểm tra `APP_ENV=development` và `DEMO_MODE=true` trong cấu hình backend.
 
 ### Muốn làm mới dữ liệu demo
 
@@ -237,4 +231,4 @@ Nếu backend chạy trong Docker, `DATABASE_URL` và `REDIS_URL` phải dùng h
 - Google SSO/OTP, email, PDF biên lai, upload học liệu và quản lý ticket nâng cao cần cấu hình dịch vụ/tài khoản triển khai.
 - Khi không có Gemini API key, gợi ý nhận xét dùng nội dung mẫu.
 - `create_all` chỉ tự tạo schema ở development. Khi triển khai môi trường khác, chạy Alembic migration trước khi khởi động backend.
-- `DEMO_MODE=true`, mật khẩu demo và thông tin Postgres trong Compose chỉ dành cho máy phát triển; thay khóa và thông tin xác thực trước khi triển khai dùng thật.
+- `DEMO_MODE=true` và thông tin Postgres trong Compose chỉ dành cho máy phát triển; thay khóa và thông tin xác thực trước khi triển khai dùng thật.

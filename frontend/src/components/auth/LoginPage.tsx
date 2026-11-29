@@ -8,12 +8,6 @@ import { useRouter } from "next/navigation";
 import { AuthShell } from "@/components/common/AuthShell";
 import { loginAccount } from "@/lib/auth";
 
-const demoAccounts = [
-  { email: "parent@vus.vn", label: "roleStudent" },
-  { email: "teacher@vus.vn", label: "roleTeacher" },
-  { email: "staff@vus.vn", label: "roleStaff" },
-] as const;
-
 export function LoginPage({ locale }: { locale: string }) {
   const t = useTranslations("login");
   const router = useRouter();
@@ -87,23 +81,6 @@ export function LoginPage({ locale }: { locale: string }) {
         <Link href={`/${locale}/register`}>{t("registerNow")}</Link>
       </div>
 
-      <div className="demo-divider"><span />{t("quickDemo")}<span /></div>
-      <div className="demo-buttons" id="demo">
-        {demoAccounts.map((account) => (
-          <button
-            className="demo-button"
-            type="button"
-            key={account.email}
-            disabled={loading}
-            onClick={() => void signIn(account.email, "Demo123!")}
-          >
-            <span className="demo-dot" />
-            {t(account.label)}
-            <ArrowRight size={14} />
-          </button>
-        ))}
-      </div>
-      <div className="demo-hint"><span className="demo-hint-dot" />{t("demoHint")}</div>
     </AuthShell>
   );
 }

@@ -1,3 +1,4 @@
+import secrets
 from datetime import date, timedelta
 
 from sqlalchemy import select
@@ -6,9 +7,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.security import encrypt_sensitive, hash_password
 from app.core.services import add_business_hours
 from app.models import CourseSession, HelpdeskTicket, Invoice, SessionEnrollment, User, utc_now
-
-DEMO_PASSWORD = "Demo123!"
-
 
 async def seed_demo_data(db: AsyncSession) -> None:
     users = {
@@ -24,7 +22,9 @@ async def seed_demo_data(db: AsyncSession) -> None:
                 email=email,
                 full_name=name,
                 role=role,
-                password_hash=hash_password(DEMO_PASSWORD),
+                # Seeded sample accounts are not login credentials. Users create
+                # their own account through /auth/register.
+                password_hash=hash_password(secrets.token_urlsafe(32)),
                 phone_encrypted=encrypt_sensitive(phone),
             )
             db.add(user)
