@@ -61,7 +61,7 @@ type Ticket = {
   sla_remaining_minutes: number;
   sla_level?: "green" | "yellow" | "red";
 };
-type AttendanceRow = { id: string; student_name: string; checked_in_at: string };
+type AttendanceRow = { id: string; student_name?: string; session_id?: string; checked_in_at: string };
 type FeedbackNote = { id: string; session_title: string; english_text: string; vietnamese_text: string; created_at: string };
 type PortalData = {
   student_name?: string;
@@ -156,7 +156,7 @@ export function Portal({ locale }: { locale: string }) {
       if (failure.status === 401) {
         window.localStorage.removeItem("vus_token");
         window.localStorage.removeItem("vus_user");
-        router.replace(`/${locale}`);
+        router.replace(`/${locale}/login`);
       } else {
         setFlash({ message: failure.message || t("error"), kind: "error" });
       }
@@ -169,14 +169,14 @@ export function Portal({ locale }: { locale: string }) {
     const saved = window.localStorage.getItem("vus_user");
     const token = window.localStorage.getItem("vus_token");
     if (!saved || !token) {
-      router.replace(`/${locale}`);
+      router.replace(`/${locale}/login`);
       return;
     }
     try {
       setUser(JSON.parse(saved) as PortalUser);
     } catch {
       window.localStorage.removeItem("vus_user");
-      router.replace(`/${locale}`);
+      router.replace(`/${locale}/login`);
     }
   }, [locale, router]);
 
@@ -242,7 +242,7 @@ export function Portal({ locale }: { locale: string }) {
   function signOut() {
     window.localStorage.removeItem("vus_token");
     window.localStorage.removeItem("vus_user");
-    router.replace(`/${locale}`);
+    router.replace(`/${locale}/login`);
   }
 
   async function handleDemoCheckIn(scannedToken?: string) {
@@ -515,7 +515,7 @@ function TeacherOverview({ data, locale, t, onNavigate }: { data: PortalData; lo
 
 function TeacherAttendance({ data, locale, t, sessionId, setSessionId, qrToken, qrRefreshing }: { data: PortalData; locale: string; t: (key: string) => string; sessionId: string; setSessionId: (value: string) => void; qrToken: string; qrRefreshing: boolean }) {
   const session = data.sessions.find((item) => item.id === sessionId);
-  return <div className="attendance-workspace"><section className="panel qr-panel"><div className="panel-heading"><div><span className="panel-overline">DYNAMIC QR · 60 SEC</span><h3>{t("qrTitle")}</h3></div><span className="live-badge"><i />LIVE</span></div><label className="session-picker">{locale === "vi" ? "Chọn buổi học" : "Choose a class"}<select value={sessionId} onChange={(event) => setSessionId(event.target.value)}>{data.sessions.map((item) => <option value={item.id} key={item.id}>{item.title} · {item.class_name}</option>)}</select></label>{session && <div className="qr-session-summary"><b>{session.class_name}</b><span><MapPin size={14} />{session.room}</span><span><Clock3 size={14} />{formatDate(session.starts_at, locale, true)}</span></div>}<div className="qr-code-wrap">{qrToken ? <QRCodeSVG value={qrToken} size={224} level="H" includeMargin fgColor="#002B49" bgColor="#ffffff" /> : <div className="qr-skeleton"><LoaderCircle className="spin" size={24} /></div>}</div><p className="qr-refresh-note"><span className="qr-live-dot" />{qrRefreshing ? t("refreshing") : t("qrHint")}</p><div className="qr-security"><ShieldCheck size={15} />{locale === "vi" ? "Mã QR có chữ ký và tự hết hạn sau 60 giây." : "Signed QR code expires after 60 seconds."}</div></section><section className="panel attendance-list-panel"><div className="panel-heading"><div><span className="panel-overline">LIVE ROSTER</span><h3>{locale === "vi" ? "Danh sách điểm danh" : "Attendance list"}</h3></div><span className="attendance-counter"><Users size={14} />{data.attendance.length}/{session?.enrolled_count ?? 0}</span></div><p className="section-description">{locale === "vi" ? "Danh sách tự cập nhật khi học viên quét mã QR." : "This list updates as students scan the QR code."}</p><div className="attendee-list">{data.attendance.map((student) => <div className="attendee-row" key={student.id}><span className="attendee-avatar">{student.student_name.charAt(0)}</span><span><b>{student.student_name}</b><small>{locale === "vi" ? "Đã có mặt" : "Present"}</small></span><time>{new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-US", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(student.checked_in_at))}</time><CheckCircle2 size={17} className="attendee-check" /></div>)}{data.attendance.length === 0 && <div className="attendance-empty"><div><Users size={22} /></div><b>{locale === "vi" ? "Đang chờ học viên" : "Waiting for students"}</b><span>{locale === "vi" ? "Khi quét mã, tên học viên sẽ hiện tại đây." : "Students will appear here after scanning."}</span></div>}</div><div className="attendance-summary"><span>{locale === "vi" ? "Chuyên cần lớp" : "Class attendance"}</span><b>{session ? Math.round((data.attendance.length / Math.max(1, session.enrolled_count)) * 100) : 0}%</b><div className="progress-track"><i style={{ width: `${session ? Math.min(100, (data.attendance.length / Math.max(1, session.enrolled_count)) * 100) : 0}%` }} /></div></div></section></div>;
+  return <div className="attendance-workspace"><section className="panel qr-panel"><div className="panel-heading"><div><span className="panel-overline">DYNAMIC QR · 60 SEC</span><h3>{t("qrTitle")}</h3></div><span className="live-badge"><i />LIVE</span></div><label className="session-picker">{locale === "vi" ? "Chọn buổi học" : "Choose a class"}<select value={sessionId} onChange={(event) => setSessionId(event.target.value)}>{data.sessions.map((item) => <option value={item.id} key={item.id}>{item.title} · {item.class_name}</option>)}</select></label>{session && <div className="qr-session-summary"><b>{session.class_name}</b><span><MapPin size={14} />{session.room}</span><span><Clock3 size={14} />{formatDate(session.starts_at, locale, true)}</span></div>}<div className="qr-code-wrap">{qrToken ? <QRCodeSVG value={qrToken} size={224} level="H" includeMargin fgColor="#002B49" bgColor="#ffffff" /> : <div className="qr-skeleton"><LoaderCircle className="spin" size={24} /></div>}</div><p className="qr-refresh-note"><span className="qr-live-dot" />{qrRefreshing ? t("refreshing") : t("qrHint")}</p><div className="qr-security"><ShieldCheck size={15} />{locale === "vi" ? "Mã QR có chữ ký và tự hết hạn sau 60 giây." : "Signed QR code expires after 60 seconds."}</div></section><section className="panel attendance-list-panel"><div className="panel-heading"><div><span className="panel-overline">LIVE ROSTER</span><h3>{locale === "vi" ? "Danh sách điểm danh" : "Attendance list"}</h3></div><span className="attendance-counter"><Users size={14} />{data.attendance.length}/{session?.enrolled_count ?? 0}</span></div><p className="section-description">{locale === "vi" ? "Danh sách tự cập nhật khi học viên quét mã QR." : "This list updates as students scan the QR code."}</p><div className="attendee-list">{data.attendance.map((student) => <div className="attendee-row" key={student.id}><span className="attendee-avatar">{(student.student_name ?? "S").charAt(0)}</span><span><b>{student.student_name ?? ""}</b><small>{locale === "vi" ? "Đã có mặt" : "Present"}</small></span><time>{new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-US", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(student.checked_in_at))}</time><CheckCircle2 size={17} className="attendee-check" /></div>)}{data.attendance.length === 0 && <div className="attendance-empty"><div><Users size={22} /></div><b>{locale === "vi" ? "Đang chờ học viên" : "Waiting for students"}</b><span>{locale === "vi" ? "Khi quét mã, tên học viên sẽ hiện tại đây." : "Students will appear here after scanning."}</span></div>}</div><div className="attendance-summary"><span>{locale === "vi" ? "Chuyên cần lớp" : "Class attendance"}</span><b>{session ? Math.round((data.attendance.length / Math.max(1, session.enrolled_count)) * 100) : 0}%</b><div className="progress-track"><i style={{ width: `${session ? Math.min(100, (data.attendance.length / Math.max(1, session.enrolled_count)) * 100) : 0}%` }} /></div></div></section></div>;
 }
 
 function FeedbackWorkspace({ data, locale, t, strengths, setStrengths, focus, setFocus, studentId, setStudentId, sessionId, setSessionId, english, setEnglish, vietnamese, setVietnamese, busy, onSuggest, onSave }: { data: PortalData; locale: string; t: (key: string) => string; strengths: string[]; setStrengths: (value: string[]) => void; focus: string; setFocus: (value: string) => void; studentId: string; setStudentId: (value: string) => void; sessionId: string; setSessionId: (value: string) => void; english: string; setEnglish: (value: string) => void; vietnamese: string; setVietnamese: (value: string) => void; busy: boolean; onSuggest: () => void; onSave: () => void }) {

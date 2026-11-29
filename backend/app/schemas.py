@@ -17,6 +17,20 @@ class LoginInput(BaseModel):
     password: str
 
 
+class RegisterInput(BaseModel):
+    full_name: str = Field(min_length=2, max_length=160)
+    email: str = Field(min_length=5, max_length=255)
+    password: str = Field(min_length=6, max_length=128)
+
+
+class ForgotPasswordInput(BaseModel):
+    email: str = Field(min_length=5, max_length=255)
+
+
+class ForgotPasswordOutput(BaseModel):
+    message: str
+
+
 class LoginOutput(BaseModel):
     access_token: str
     token_type: str = "bearer"

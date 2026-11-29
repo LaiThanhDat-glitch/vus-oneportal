@@ -1,3 +1,7 @@
+import type { PortalUser } from "@/types/auth";
+
+export type { PortalUser };
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
 
 type RequestOptions = Omit<RequestInit, "headers"> & {
@@ -32,10 +36,3 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
   }
   return response.json() as Promise<T>;
 }
-
-export type PortalUser = {
-  id: string;
-  email: string;
-  full_name: string;
-  role: "student" | "teacher" | "staff";
-};

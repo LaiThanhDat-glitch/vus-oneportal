@@ -1,6 +1,6 @@
-import { LoginPage } from "@/components/LoginPage";
+import { HomePage } from "@/components/home/HomePage";
 
-export default async function LocalizedLogin({ params }: { params: Promise<{ locale: string }> }) {
+export default async function LocalizedHome({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  return <LoginPage locale={locale} />;
+  return <HomePage locale={locale} />;
 }
